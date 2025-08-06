@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Love Me First Race</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #1a1a2e;
+            color: white;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .game-container {
+            position: relative;
+            width: 800px;
+            height: 600px;
+            background-color: #16213e;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 255, 0.3);
+            overflow: hidden;
+        }
+
+        .game-header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background-color: #0f3460;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 10;
+        }
+
+        .level-display, .lives-display, .timer-display {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .game-area {
+            position: absolute;
+            top: 60px;
+            left: 0;
+            width: 100%;
+            height: 540px;
+            background-color: #16213e;
+        }
+
+        .player {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background-color: #e94560;
+            border-radius: 50%;
+            z-index: 5;
+            transition: all 0.1s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+        }
+
+        .wall {
+            position: absolute;
+            background-color: #533483;
+            border-radius: 3px;
+        }
+
+        .finish-line {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background-color: #f39c12;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            z-index: 3;
+        }
+
+        .checkpoint {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background-color: #3498db;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            z-index: 3;
+        }
+
+        .trap {
+            position: absolute;
+            width: 60px;
+            height: 10px;
+            background-color: #e74c3c;
+            border-radius: 5px;
+            z-index: 2;
+        }
+
+        .game-over, .level-complete {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            display: none;
+        }
+
+        .game-over h2, .level-complete h2 {
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+
+        .game-over button, .level-complete button {
+            padding: 10px 20px;
+            font-size: 18px;
+            background-color: #e94560;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .game-over button:hover, .level-complete button:hover {
+            background-color: #c13651;
+        }
+
+        .firework {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            z-index: 15;
+        }
+
+        .ai-voice {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background-color: rgba(15, 52, 96, 0.8);
+            padding: 10px;
+            border-radius: 5px;
+            max-width: 300px;
+            z-index: 10;
+            display: none;
+        }
+
+        .start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 30;
+        }
+
+        .start-screen h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #e94560;
+        }
+
+        .start-screen p {
+            font-size: 18px;
+            margin-bottom: 30px;
+            text-align: center;
+            max-width: 600px;
+            line-height: 1.5;
+        }
+
+        .start-screen button {
+            padding: 15px 30px;
+            font-size: 20px;
+            background-color: #e94560;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .start-screen button:hover {
+            background-color: #c13651;
+        }
+
+        .bridge {
+            position: absolute;
+            background-color: #16a085;
+            border-radius: 3px;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <div class="level-display">Level: <span id="level">1</span></div>
+            <div class="lives-display">Lives: <span id="lives">3</span></div>
+            <div class="timer-display">Time: <span id="timer">5.0</span>s</div>
+        </div>
+        
+        <div class="game-area" id="gameArea">
+            <div class="player" id="player">💔</div>
+        </div>
+        
+        <div class="ai-voice" id="aiVoice"></div>
+        
+        <div class="start-screen" id="startScreen">
+            <h1>Love Me First Race</h1>
+            <p>Navigate through the maze and reach the finish line (👥) before time runs out! Avoid walls (-1 life), hover over checkpoints (💔) to win, and use spacebar to jump over traps. Each level gives you +1 life!</p>
+            <button id="startButton">Start Game</button>
+        </div>
+        
+        <div class="game-over" id="gameOver">
+            <h2>Game Over</h2>
+            <p>No forever for you! The third parties and exes have won the race.</p>
+            <button id="restartButton">Try Again</button>
+        </div>
+        
+        <div class="level-complete" id="levelComplete">
+            <h2>Level Complete!</h2>
+            <p>You've reached the finish line! +1 life earned.</p>
+            <button id="nextLevelButton">Next Level</button>
+        </div>
+    </div>
+
+    <script>
+        // Game variables
+        let level = 1;
+        let lives = 3;
+        let timeLeft = 5.0;
+        let gameActive = false;
+        let timerInterval;
+        let gameArea = document.getElementById('gameArea');
+        let player = document.getElementById('player');
+        let aiVoice = document.getElementById('aiVoice');
+        
+        // Sound effects
+        const sounds = {
+            hit: new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5eHp8fX5/gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8AAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4/QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl9gYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1+f4CBgoOEhYaHiImKi4yNjo+QkZKTlJWWl5iZmpucnZ6foKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr/AwcLDxMXGx8jJysvMzc7P0NHS09TV1tfY2drb3N3e3+Dh4uPk5ebn6Onq6+zt7u/w8fLz9PX29/j5+vv8/f7/AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/wABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5ent8fX5/gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8='),
+            checkpoint: new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5eHp8fX5/gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8AAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4/QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl9gYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1+f4CBgoOEhYaHiImKi4yNjo+QkZKTlJWWl5iZmpucnZ6foKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr/AwcLDxMXGx8jJysvMzc7P0NHS09TV1tfY2drb3N3e3+Dh4uPk5ebn6Onq6+zt7u/w8fLz9PX29/j5+vv8/f7/AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/wABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5ent8fX5/gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8='),
+            levelUp: new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5eHp8fX5/gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8AAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4/QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl9gYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1+f4CBgoOEhYaHiImKi4yNjo+QkZKTlJWWl5iZmpucnZ6foKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr/AwcLDxMXGx8jJysvMzc7P0NHS09TV1tfY2drb3N3e3+Dh4uPk5ebn6Onq6+zt7u/w8fLz9PX29/j5+vv8/f7/AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/wABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5ent8fX5/gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8='),
+            gameOver: new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5eHp8fX5/gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8AAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4/QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl9gYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1+f4CBgoOEhYaHiImKi4yNjo+QkZKTlJWWl5iZmpucnZ6foKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr/AwcLDxMXGx8jJysvMzc7P0NHS09TV1tfY2drb3N3e3+Dh4uPk5ebn6Onq6+zt7u/w8fLz9PX29/j5+vv8/f7/AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/wABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5ent8fX5/gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8=')
+        };
+
+        // AI voice messages
+        const aiMessages = {
+            start: "Welcome to Love Me First Race! Navigate through the maze and reach the finish line before time runs out!",
+            levelUp: "Great job! Moving to the next level. You've earned an extra life!",
+            lowTime: "Hurry up! Time is running out!",
+            hitWall: "Ouch! You hit a wall. Be careful!",
+            checkpoint: "You've reached a checkpoint! Keep going!",
+            gameOver: "Game over! The third parties and exes have won this time.",
+            win: "Congratulations! You've completed all levels!"
+        };
+
+        // Initialize game
+        document.getElementById('startButton').addEventListener('click', startGame);
+        document.getElementById('restartButton').addEventListener('click', restartGame);
+        document.getElementById('nextLevelButton').addEventListener('click', nextLevel);
+
+        // Mouse movement for player
+        gameArea.addEventListener('mousemove', function(e) {
+            if (!gameActive) return;
+            
+            const rect = gameArea.getBoundingClientRect();
+            const x = e.clientX - rect.left - 15; // Center player on cursor
+            const y = e.clientY - rect.top - 45; // Account for header
+            
+            player.style.left = x + 'px';
+            player.style.top = y + 'px';
+            
+            // Check collisions
+            checkCollisions();
+        });
+
+        // Spacebar for jumping
+        document.addEventListener('keydown', function(e) {
+            if (e.code === 'Space' && gameActive) {
+                e.preventDefault();
+                jump();
+            }
+        });
+
+        function startGame() {
+            document.getElementById('startScreen').style.display = 'none';
+            resetGame();
+            showAIVoice(aiMessages.start);
+            loadLevel(level);
+            startTimer();
+            gameActive = true;
+        }
+
+        function resetGame() {
+            level = 1;
+            lives = 3;
+            timeLeft = 5.0;
+            updateUI();
+        }
+
+        function restartGame() {
+            document.getElementById('gameOver').style.display = 'none';
+            resetGame();
+            loadLevel(level);
+            startTimer();
+            gameActive = true;
+            showAIVoice(aiMessages.start);
+        }
+
+        function nextLevel() {
+            document.getElementById('levelComplete').style.display = 'none';
+            level++;
+            lives++;
+            timeLeft = 5.0;
+            updateUI();
+            loadLevel(level);
+            startTimer();
+            gameActive = true;
+            showAIVoice(aiMessages.levelUp);
+            sounds.levelUp.play();
+        }
+
+        function loadLevel(levelNum) {
+            // Clear previous level elements
+            const walls = document.querySelectorAll('.wall');
+            const checkpoints = document.querySelectorAll('.checkpoint');
+            const finishLines = document.querySelectorAll('.finish-line');
+            const traps = document.querySelectorAll('.trap');
+            const bridges = document.querySelectorAll('.bridge');
+            
+            walls.forEach(wall => wall.remove());
+            checkpoints.forEach(checkpoint => checkpoint.remove());
+            finishLines.forEach(finishLine => finishLine.remove());
+            traps.forEach(trap => trap.remove());
+            bridges.forEach(bridge => bridge.remove());
+            
+            // Reset player position
+            player.style.left = '50px';
+            player.style.top = '50px';
+            
+            // Create level based on level number
+            createLevel(levelNum);
+        }
+
+        function createLevel(levelNum) {
+            // Simplified level creation - in a real game, you'd have more complex designs
+            // For demonstration, we'll create a simple maze that gets more complex with each level
+            
+            // Create walls
+            for (let i = 0; i < levelNum * 3; i++) {
+                const wall = document.createElement('div');
+                wall.className = 'wall';
+                
+                // Random wall position and size
+                const width = Math.random() * 100 + 50;
+                const height = Math.random() * 20 + 10;
+                const x = Math.random() * (700 - width);
+                const y = Math.random() * (400 - height) + 60;
+                
+                wall.style.width = width + 'px';
+                wall.style.height = height + 'px';
+                wall.style.left = x + 'px';
+                wall.style.top = y + 'px';
+                
+                gameArea.appendChild(wall);
+            }
+            
+            // Create finish line
+            const finishLine = document.createElement('div');
+            finishLine.className = 'finish-line';
+            finishLine.innerHTML = '👥';
+            finishLine.style.left = '700px';
+            finishLine.style.top = '400px';
+            gameArea.appendChild(finishLine);
+            
+            // Create checkpoints
+            for (let i = 0; i < levelNum; i++) {
+                const checkpoint = document.createElement('div');
+                checkpoint.className = 'checkpoint';
+                checkpoint.innerHTML = '💔';
+                
+                const x = 100 + (i * 150);
+                const y = 200 + (i % 2) * 100;
+                
+                checkpoint.style.left = x + 'px';
+                checkpoint.style.top = y + 'px';
+                
+                gameArea.appendChild(checkpoint);
+            }
+            
+            // Create traps
+            for (let i = 0; i < levelNum * 2; i++) {
+                const trap = document.createElement('div');
+                trap.className = 'trap';
+                
+                const x = Math.random() * 700;
+                const y = Math.random() * 400 + 60;
+                
+                trap.style.left = x + 'px';
+                trap.style.top = y + 'px';
+                
+                gameArea.appendChild(trap);
+            }
+            
+            // Create bridges (gaps in walls)
+            for (let i = 0; i < levelNum; i++) {
+                const bridge = document.createElement('div');
+                bridge.className = 'bridge';
+                
+                const width = Math.random() * 50 + 30;
+                const height = 10;
+                const x = Math.random() * (700 - width);
+                const y = Math.random() * 400 + 60;
+                
+                bridge.style.width = width + 'px';
+                bridge.style.height = height + 'px';
+                bridge.style.left = x + 'px';
+                bridge.style.top = y + 'px';
+                
+                gameArea.appendChild(bridge);
+            }
+        }
+
+        function checkCollisions() {
+            const playerRect = player.getBoundingClientRect();
+            const gameAreaRect = gameArea.getBoundingClientRect();
+            
+            // Check wall collisions
+            const walls = document.querySelectorAll('.wall');
+            walls.forEach(wall => {
+                const wallRect = wall.getBoundingClientRect();
+                if (isColliding(playerRect, wallRect)) {
+                    hitWall();
+                }
+            });
+            
+            // Check checkpoint collisions
+            const checkpoints = document.querySelectorAll('.checkpoint');
+            checkpoints.forEach(checkpoint => {
+                const checkpointRect = checkpoint.getBoundingClientRect();
+                if (isColliding(playerRect, checkpointRect)) {
+                    reachCheckpoint(checkpoint);
+                }
+            });
+            
+            // Check finish line collision
+            const finishLines = document.querySelectorAll('.finish-line');
+            finishLines.forEach(finishLine => {
+                const finishLineRect = finishLine.getBoundingClientRect();
+                if (isColliding(playerRect, finishLineRect)) {
+                    reachFinishLine();
+                }
+            });
+            
+            // Check trap collisions
+            const traps = document.querySelectorAll('.trap');
+            traps.forEach(trap => {
+                const trapRect = trap.getBoundingClientRect();
+                if (isColliding(playerRect, trapRect)) {
+                    // Player needs to jump over traps
+                }
+            });
+        }
+
+        function isColliding(rect1, rect2) {
+            return !(rect1.right < rect2.left || 
+                     rect1.left > rect2.right || 
+                     rect1.bottom < rect2.top || 
+                     rect1.top > rect2.bottom);
+        }
+
+        function hitWall() {
+            lives--;
+            updateUI();
+            sounds.hit.play();
+            showAIVoice(aiMessages.hitWall);
+            
+            // Move player back to start
+            player.style.left = '50px';
+            player.style.top = '50px';
+            
+            if (lives <= 0) {
+                gameOver();
+            }
+        }
+
+        function reachCheckpoint(checkpoint) {
+            sounds.checkpoint.play();
+            showAIVoice(aiMessages.checkpoint);
+            checkpoint.remove();
+        }
+
+        function reachFinishLine() {
+            gameActive = false;
+            clearInterval(timerInterval);
+            
+            // Create fireworks
+            createFireworks();
+            
+            // Show level complete screen
+            document.getElementById('levelComplete').style.display = 'flex';
+        }
+
+        function jump() {
+            // Visual effect for jumping
+            player.style.transform = 'scale(1.2)';
+            setTimeout(() => {
+                player.style.transform = 'scale(1)';
+            }, 200);
+            
+            // Check if jumping over a trap
+            const playerRect = player.getBoundingClientRect();
+            const traps = document.querySelectorAll('.trap');
+            
+            traps.forEach(trap => {
+                const trapRect = trap.getBoundingClientRect();
+                if (isColliding(playerRect, trapRect)) {
+                    // Successfully jumped over trap
+                    trap.style.opacity = '0.5';
+                    setTimeout(() => {
+                        trap.style.opacity = '1';
+                    }, 500);
+                }
+            });
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft -= 0.1;
+                if (timeLeft <= 0) {
+                    timeLeft = 0;
+                    clearInterval(timerInterval);
+                    gameOver();
+                }
+                
+                updateUI();
+                
+                // Warn when time is running out
+                if (timeLeft <= 1.5 && timeLeft > 1.4) {
+                    showAIVoice(aiMessages.lowTime);
+                }
+            }, 100);
+        }
+
+        function updateUI() {
+            document.getElementById('level').textContent = level;
+            document.getElementById('lives').textContent = lives;
+            document.getElementById('timer').textContent = timeLeft.toFixed(1);
+        }
+
+        function gameOver() {
+            gameActive = false;
+            clearInterval(timerInterval);
+            sounds.gameOver.play();
+            showAIVoice(aiMessages.gameOver);
+            document.getElementById('gameOver').style.display = 'flex';
+        }
+
+        function createFireworks() {
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const firework = document.createElement('div');
+                    firework.className = 'firework';
+                    
+                    const x = Math.random() * 800;
+                    const y = Math.random() * 540;
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    
+                    firework.style.left = x + 'px';
+                    firework.style.top = y + 'px';
+                    firework.style.backgroundColor = color;
+                    
+                    gameArea.appendChild(firework);
+                    
+                    // Animate firework
+                    let size = 5;
+                    let opacity = 1;
+                    
+                    const expandInterval = setInterval(() => {
+                        size += 2;
+                        opacity -= 0.02;
+                        
+                        firework.style.width = size + 'px';
+                        firework.style.height = size + 'px';
+                        firework.style.opacity = opacity;
+                        
+                        if (opacity <= 0) {
+                            clearInterval(expandInterval);
+                            firework.remove();
+                        }
+                    }, 20);
+                }, i * 30);
+            }
+        }
+
+        function showAIVoice(message) {
+            aiVoice.textContent = message;
+            aiVoice.style.display = 'block';
+            
+            setTimeout(() => {
+                aiVoice.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
